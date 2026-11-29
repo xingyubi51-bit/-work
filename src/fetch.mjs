@@ -48,7 +48,7 @@ function passes(c, type) {
   return true;
 }
 
-async function resolveShot(shot, project, cfg, lock, warnedKeys) {
+async function resolveShot(shot, project, cfg, lock, warnedKeys, state) {
   fs.mkdirSync(project.assets, { recursive: true });
   const base = path.join(project.assets, shot.id);
   cleanPrefix(project.assets, shot.id);
@@ -80,6 +80,7 @@ async function resolveShot(shot, project, cfg, lock, warnedKeys) {
   for (const pn of list) {
     const p = PROVIDERS[pn];
     if (!p || !p.types.includes(type)) continue;
+    if (state.dead.has(pn)) continue;
     if (p.key && !process.env[p.key]) {
       if (!warnedKeys.has(p.key)) { warnedKeys.add(p.key); log.warn(`跳过 ${pn}：未配置 ${p.key}`); }
       continue;
@@ -89,7 +90,13 @@ async function resolveShot(shot, project, cfg, lock, warnedKeys) {
       try {
         const res = (await p.search(q, { type, n: 8 })).filter((c) => passes(c, type) && !lock.used.includes(`${c.provider}:${c.id}`));
         cands.push(...res.slice(0, 3).map((c) => ({ ...c, query: q })));
-      } catch (e) { log.warn(`${pn} 检索 "${q}" 失败：${e.message.split('\n')[0]}`); }
+      } catch (e) {
+        log.warn(`${pn} 检索 "${q}" 失败：${e.message.split('\n')[0]}`);
+        const n = (state.fails.get(pn) || 0) + 1;
+        state.fails.set(pn, n);
+        if (n >= 2) { state.dead.add(pn); log.warn(`${pn} 连续失败，本次运行跳过该站点（检查网络或代理后重跑）`); }
+        break;
+      }
     }
     if (cands.length) break; // 当前优先级的站点已有结果，不再降级
   }
@@ -126,6 +133,7 @@ export async function fetchAssets(project, { only, refresh = false } = {}) {
   const lock = readLock(project);
   lock.shots ||= {}; lock.ambience ||= {}; lock.used ||= [];
   const warnedKeys = new Set();
+  const state = { dead: new Set(), fails: new Map() };
   let done = 0, skipped = 0, failed = 0;
 
   for (const seg of script.segments) {
@@ -135,7 +143,7 @@ export async function fetchAssets(project, { only, refresh = false } = {}) {
       if (!refresh && !only && have && fs.existsSync(path.join(project.assets, have.file))) { skipped++; continue; }
       process.stdout.write(`↓ ${shot.id} [${shot.type}] ${shot.queries?.[0] || shot.source?.url || shot.file} … `);
       try {
-        lock.shots[shot.id] = await resolveShot(shot, project, cfg, lock, warnedKeys);
+        lock.shots[shot.id] = await resolveShot(shot, project, cfg, lock, warnedKeys, state);
         const r = lock.shots[shot.id];
         console.log(`${r.provider} · ${String(r.title).slice(0, 50)}`);
         done++;

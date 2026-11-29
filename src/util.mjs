@@ -67,17 +67,21 @@ export const rel = (f) => path.relative(KIT_ROOT, f).split(path.sep).join('/');
 export const UA = () => `HistoryVideoKit/1.0 (${process.env.CONTACT_EMAIL || 'contact-not-set'})`;
 const mask = (u) => u.replace(/(key|token|wskey)=[^&]+/gi, '$1=***');
 
-export async function fetchJson(url, { headers = {}, retries = 3 } = {}) {
+export async function fetchJson(url, { headers = {}, retries = 3, timeout = 15000 } = {}) {
   for (let i = 0; ; i++) {
     let res;
     try {
-      res = await fetch(url, { headers: { 'User-Agent': UA(), ...headers } });
+      res = await fetch(url, { headers: { 'User-Agent': UA(), ...headers }, signal: AbortSignal.timeout(timeout) });
     } catch (e) {
-      if (i < retries) { await sleep(1200 * (i + 1)); continue; }
-      throw new Error(`网络错误 ${mask(url)}：${e.message}`);
+      const timedOut = e.name === 'TimeoutError' || /aborted|timeout/i.test(e.message);
+      // 超时重试一次就够，反复等没有意义（多半是站点不可达）
+      const maxRetry = timedOut ? 1 : retries;
+      if (i < maxRetry) { await sleep(1000); continue; }
+      throw new Error(`网络错误 ${mask(url)}：${timedOut ? `${timeout / 1000} 秒无响应（站点可能不可达，或需要代理）` : e.message}`);
     }
     if (res.ok) return res.json();
     if ((res.status === 429 || res.status >= 500) && i < retries) { await sleep(1500 * (i + 1)); continue; }
+    if (res.status === 403) throw new Error(`HTTP 403 ${mask(url)}（站点拒绝了请求，通常是缺 User-Agent 联系方式或 IP 被限流）`);
     throw new Error(`HTTP ${res.status} ${mask(url)}`);
   }
 }
@@ -89,11 +93,11 @@ const CT_EXT = {
 };
 
 /** 下载到 destNoExt + 扩展名，返回最终路径 */
-export async function download(url, destNoExt, { headers = {}, retries = 2 } = {}) {
+export async function download(url, destNoExt, { headers = {}, retries = 2, timeout = 90000 } = {}) {
   fs.mkdirSync(path.dirname(destNoExt), { recursive: true });
   for (let i = 0; ; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': UA(), ...headers }, redirect: 'follow' });
+      const res = await fetch(url, { headers: { 'User-Agent': UA(), ...headers }, redirect: 'follow', signal: AbortSignal.timeout(timeout) });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
       const ct = (res.headers.get('content-type') || '').split(';')[0].trim();
       let ext = CT_EXT[ct];
@@ -105,6 +109,8 @@ export async function download(url, destNoExt, { headers = {}, retries = 2 } = {
       await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(dest));
       return dest;
     } catch (e) {
+      const timedOut = e.name === 'TimeoutError' || /aborted|timeout/i.test(e.message);
+      if (timedOut) { fs.rmSync(destNoExt, { force: true }); throw new Error(`下载超时 ${mask(url)}：${timeout / 1000} 秒无响应（站点不可达）`); }
       if (i < retries) { await sleep(1500 * (i + 1)); continue; }
       throw new Error(`下载失败 ${mask(url)}：${e.message}`);
     }

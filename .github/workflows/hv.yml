@@ -44,7 +44,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
           python3 -m pip install --quiet --upgrade pip
-          python3 -m pip install --quiet --upgrade yt-dlp edge-tts
+          # edge-tts 7.2.8 及以下会被微软的 v2 票据校验全线挡成 403，必须 7.3.1+
+          python3 -m pip install --quiet --upgrade "edge-tts>=7.3.1" yt-dlp
+          edge-tts --version
           ffmpeg -hide_banner -filters 2>/dev/null | grep -q libass && echo "libass 字幕滤镜可用"
 
       - name: 写入 .env（Secrets 注入，缺省为空则跳过对应站点）

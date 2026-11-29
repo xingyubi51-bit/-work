@@ -141,8 +141,22 @@ export async function render(project, { draft = false, force = false } = {}) {
     g.push(`[vo]${under}amix=inputs=2:duration=longest:dropout_transition=0,volume=2${tailA}[aout]`);
   }
   // 字幕：cwd=KIT_ROOT + 相对路径，避开 Windows 盘符转义问题
-  const fontsDir = fs.existsSync(path.join(KIT_ROOT, 'fonts')) ? ':fontsdir=fonts' : '';
-  g.unshift(`[0:v]ass=${rel(project.p('subtitles.ass'))}${fontsDir}[vout]`);
+  // 字体：只把真正的字体文件交给 libass。fonts/ 里的 README 之类会被当成字体加载并报错
+  const srcFonts = path.join(KIT_ROOT, 'fonts');
+  let fontsOpt = '';
+  if (fs.existsSync(srcFonts)) {
+    const fontFiles = fs.readdirSync(srcFonts).filter((f) => /\.(ttf|otf|ttc|woff2?)$/i.test(f));
+    if (fontFiles.length) {
+      const dir = project.p('tmp_fonts');
+      fs.mkdirSync(dir, { recursive: true });
+      for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f), { force: true });
+      for (const f of fontFiles) fs.copyFileSync(path.join(srcFonts, f), path.join(dir, f));
+      fontsOpt = `:fontsdir=${rel(dir)}`;
+    } else {
+      log.warn('fonts/ 里没有字体文件，中文字幕可能显示成方块（放一个思源黑体，见 fonts/README.md）');
+    }
+  }
+  g.unshift(`[0:v]ass=${rel(project.p('subtitles.ass'))}${fontsOpt}[vout]`);
 
   const outFile = project.p('out', `${project.name}${draft ? '_draft' : ''}.mp4`);
   console.log('混音 + 字幕烧录 + 编码…');

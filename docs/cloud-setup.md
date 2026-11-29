@@ -92,8 +92,44 @@ Copilot coding agent、网页版 Agent 这类在沙箱里跑的助手**读不到
 
 1. 先读 `AGENTS.md` 和 `docs/script-writing-rules.md`
 2. `.env` 里已有的配置直接能用；缺的 Key 会让相关站点被跳过，不影响流程
-3. 装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && pip install yt-dlp edge-tts`
+3. 装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && pip install "edge-tts>=7.3.1" yt-dlp`
 4. 跑 `node bin/hv.mjs doctor --online` 确认哪些站点可用，再决定检索范围
 5. 只提交文本产物（`script.json`、`timeline.json`、`subtitles.srt`、`CREDITS.md`），素材和成片走 artifact
 
+## 一个必须知道的版本坑
+
+微软在 2026 年 10 月把 Edge 朗读接口的票据校验强制升到 v2，`edge-tts` **7.2.8 及以下版本全体报 403**，报错长这样：
+
+```
+WSServerHandshakeError: 403, message='Invalid response status'
+  url='wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?...&Sec-MS-GEC-Version=1-143.0.3650.75'
+```
+
+域名、路径、代理都正常，纯粹是令牌版本对不上。解法只有升级：
+
+```bash
+pip install --upgrade "edge-tts>=7.3.1"
+```
+
+顺带检查系统时钟。令牌按 5 分钟窗口取整，本机时间偏几分钟同样会 403，和版本问题的报错一模一样。
+
 需要 Key 才能干的活，交给 `hv · 云端构建` 这个 workflow，它拿得到 Secrets。
+
+## 国内网络实测情况
+
+2026-11-29 在本机（Windows，常开代理）逐个站点测过：
+
+| 站点 | 结果 | 说明 |
+|---|---|---|
+| The Met | ✔ 通 | 接口是 `collection/v1.1`，返回正常 |
+| Cleveland | ✔ 通 | 免 key，响应两秒内 |
+| Art Institute of Chicago | ✖ 403 | 拒绝了请求，可能要求更完整的 User-Agent，或本机 IP 被限流 |
+| Wikimedia Commons | ✖ 超时 | 连不上，这是历史题材最重要的站点，影响最大 |
+| Internet Archive | ✖ 超时 | `archive.org` 无响应 |
+
+**关键点：这个工具用 Node 自带的 `fetch`，不读 `HTTP_PROXY` 环境变量。** 所以 `hv fetch` 走的是直连，系统级代理对它无效。要让检索走代理，得把代理软件切成 TUN / 全局模式，让它接管进程流量；或者干脆在云端跑 —— GitHub Actions 的 runner 在境外，所有站点都能直连，这也是云端构建最实用的一点。
+
+`yt-dlp` 是另一回事，它认 `YTDLP_PROXY`，下载 YouTube/B站 片段时可以单独指定代理。
+
+万一站点不通，工具会在 15 秒后超时、连续失败两次就跳过该站点并继续往后找，不会整个卡死。
+

@@ -8,7 +8,7 @@
   - Windows：`winget install Gyan.FFmpeg`　　Mac：`brew install ffmpeg`　　Linux：`sudo apt install ffmpeg`
 - [ ] **Python 3 + pip**（装下面两个 Python 工具用）
 - [ ] **yt-dlp**：`pip install -U yt-dlp`（下载 YouTube / B站 / Archive.org 视频片段）
-- [ ] **edge-tts**：`pip install edge-tts`（免费中文配音 + 自动时间轴）
+- [ ] **edge-tts**：`pip install -U "edge-tts>=7.3.1"`（低于 7.3.1 会全线 403，见 `docs/cloud-setup.md` 的版本坑）
 - [ ] （仅当你用自己录音时）`pip install whisper-ctranslate2`
 - [ ] 字幕字体：把思源黑体放进 `fonts/`（见 `fonts/README.md`）
 - [ ] 一个能读仓库的 AI 助手（Claude Code / Cursor 等），让它先读 `AGENTS.md`
