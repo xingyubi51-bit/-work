@@ -92,13 +92,27 @@ node bin/hv.mjs render an-lushan           # 满意再出 1080p
 
 ## 云端 AI 助手的注意点
 
-Copilot coding agent、网页版 Agent 这类在沙箱里跑的助手**读不到 GitHub Secrets**。让它干活时按这个顺序：
+在沙箱里跑的助手（Copilot coding agent、带代码执行的网页版 Agent 等）**读不到 GitHub Secrets**。这一点很容易踩：仓库的 Secrets 是专门喂 Actions 的，沙箱里 `printenv` 根本看不到。
+
+密钥有三条通道，别混：
+
+| 通道 | 谁在用 | 怎么配 |
+|---|---|---|
+| 本机 `.env` | 你在自己电脑上跑 | 直接编辑文件 |
+| 仓库 Secrets | GitHub Actions 的 workflow | Settings → Secrets → Actions |
+| 沙箱环境变量 | 网页版 AI / Copilot agent 自己跑命令 | 那个平台的「环境变量 / Secrets」面板，或在对话里直接把值给它 |
+
+第三条是最容易漏的。沙箱助手要下载素材、要合成配音，就得让它拿到 Key —— 要么你在它的平台面板里加上，要么在对话里报给它、它写进 `.env`。
+
+好在**没有 Key 也能出一半的活**：五个免 key 站点覆盖了历史题材的主力素材。真正缺的只有 `type: "video"` 的镜头（长江空镜、火焰、云雾这类），它们只认 Pexels 和 Pixabay。
+
+让它干活时按这个顺序：
 
 1. 先读 `AGENTS.md` 和 `docs/script-writing-rules.md`
-2. `.env` 里已有的配置直接能用；缺的 Key 会让相关站点被跳过，不影响流程
-3. 装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && pip install "edge-tts>=7.3.1" yt-dlp`
-4. 跑 `node bin/hv.mjs doctor --online` 确认哪些站点可用，再决定检索范围
-5. 只提交文本产物（`script.json`、`timeline.json`、`subtitles.srt`、`CREDITS.md`），素材和成片走 artifact
+2. 装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && pip install "edge-tts>=7.3.1" yt-dlp`
+3. 跑 `node bin/hv.mjs doctor --online`，把结果摊给你看 —— 哪些站点活着、哪些 Key 缺了，一目了然
+4. 缺 Key 的站点它会让位给免 key 站点；视频镜头实在拿不到素材，就让它改成静态图
+5. 产物要么推回仓库（需要写权限），要么打包给你下载，沙箱一销毁就全没了
 
 ## 一个必须知道的版本坑
 
