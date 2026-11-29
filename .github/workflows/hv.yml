@@ -55,20 +55,20 @@ jobs:
 
       - name: 写入 .env（Secrets 注入，缺省为空则跳过对应站点）
         env:
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          EDGE_TTS_VOICE: ${{ secrets.EDGE_TTS_VOICE }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
           YTDLP_COOKIES_B64: ${{ secrets.YTDLP_COOKIES_B64 }}
         run: |
-          # 先保留仓库里已提交的非敏感配置，再用 Secrets 覆盖
-          touch .env
-          for k in PEXELS_API_KEY PIXABAY_API_KEY EUROPEANA_API_KEY FREESOUND_API_KEY; do
+          # 仓库里不放任何凭据，全部由 Secrets 注入；公开仓库也不受影响
+          : > .env
+          for k in CONTACT_EMAIL EDGE_TTS_VOICE PEXELS_API_KEY PIXABAY_API_KEY EUROPEANA_API_KEY FREESOUND_API_KEY; do
             v="$(printenv "$k")"
             if [ -n "$v" ]; then
-              grep -v "^${k}=" .env > .env.tmp || true
-              printf '%s=%s\n' "$k" "$v" >> .env.tmp
-              mv .env.tmp .env
+              printf '%s=%s\n' "$k" "$v" >> .env
               echo "已注入 $k"
             fi
           done

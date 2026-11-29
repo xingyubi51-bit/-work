@@ -36,14 +36,14 @@
 - [ ] 来源与要求见 `library/music/README.md`
 - [ ] 需要署名的曲子，把署名记在 `library/music/ATTRIBUTION.md`
 
-## D. 仓库与云端（已完成大半）
+## D. 仓库与云端
 
-仓库已经建好并且是**私有**的：`github.com/xingyubi51-bit/-work`。本机跑不需要管云端；如果要在云端（GitHub Actions、网页版 Agent、Copilot）干活，按下面配。
+仓库：`github.com/xingyubi51-bit/-work`。里面不放任何凭据，所以可以保持**公开** —— 网页版 AI 直接读 `AGENTS.md`、直接下 zip，不用配 token。
 
-- [x] 仓库已建、已设为私有、工具包已推到根目录
-- [ ] 如有 Key，加进 `Settings → Secrets and variables → Actions`（`PEXELS_API_KEY`、`PIXABAY_API_KEY`、`EUROPEANA_API_KEY`、`FREESOUND_API_KEY`）。**不配也能跑**，五个免 key 站点覆盖了历史题材的大部分需求
-- [ ] 需要从 B站/YouTube 截片段时，导出 `cookies.txt` → base64 → 存成 Secret `YTDLP_COOKIES_B64`
-- [ ] 了解云端与云端的边界：云端出 `script.json`、`timeline.json`、素材、`preview.html`，下载 artifact 回本机；成片在本机渲染
+- [x] 仓库已建、工具包已推到根目录
+- [ ] `CONTACT_EMAIL` 等加进 `Settings → Secrets and variables → Actions`（凭据只走 Secrets，不进仓库）
+- [ ] 需要从 B站/YouTube 截片段时，**先筛出目标域名**再 base64，存成 Secret `YTDLP_COOKIES_B64`（全量导出的 cookies 含 Google 账号会话，别整份塞进去）
+- [ ] 了解分工：网页版 AI 写 `script.json`，云端流水线跑配音和素材，成片回本机渲染
 - 详细说明见 [`docs/cloud-setup.md`](docs/cloud-setup.md)
 
 

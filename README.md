@@ -72,4 +72,4 @@ node bin/hv.mjs search all "关键词"  # 手动查候选素材
 
 - 素材检索靠关键词，相关性需要 AI 自检 + 人在 `preview.html` 里把关，这是流程里刻意设置的人工检查点。
 - 免费素材站里"具体历史人物/事件"的图有限，找不到时用地图、文物、书法过渡，不拿无关人物凑数。
-- `.env`、`cookies.txt`、各项目的 `assets/` 与成片都在 `.gitignore` 里，不进仓库。云端运行靠 GitHub Secrets 注入，见 `docs/cloud-setup.md`。
+- 仓库里不放任何凭据：`.env`、`cookies.txt`、各项目的 `assets/` 与成片都在 `.gitignore` 里。密钥只走 GitHub Secrets 或本机 `.env`，所以仓库可以保持**公开**，网页版 AI 能直接读本文档和 `AGENTS.md`、直接下载 zip。配置方式见 `docs/cloud-setup.md`。

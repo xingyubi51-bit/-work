@@ -20,48 +20,52 @@
 
 ## 密钥
 
-私有仓库可以放非敏感配置，但 Key 仍然建议走 Secrets —— 一旦进了 git 历史，换机器、拉分支、复制仓库都会把它带走。
+**仓库里不放任何凭据。** 所有配置都从 GitHub Secrets 注入，本机则放在 `.env`（已被 `.gitignore` 排除）。这样仓库可以保持公开，网页版 AI 能直接读工具包和文档、直接下载 zip，不用担心泄露。
 
-### 非敏感配置：直接提交 `.env`
+### 本机跑：`.env`
 
 ```bash
 cp .env.example .env
 ```
 
-只需要填这几行，可以安全提交：
+按需填写，`CONTACT_EMAIL` 必填，其余可以不填。
 
-```dotenv
-CONTACT_EMAIL=你的邮箱
-EDGE_TTS_VOICE=zh-CN-YunyangNeural
-```
+### 云端跑：GitHub Secrets
 
-`CONTACT_EMAIL` 是必填项，Wikimedia 等站点要求 User-Agent 里带联系方式，不填会被限流或拒绝。它不是密钥，提交出去没有风险。
+进仓库 `Settings → Secrets and variables → Actions → New repository secret`：
 
-### 敏感 Key：放 GitHub Secrets
-
-进仓库 `Settings → Secrets and variables → Actions → New repository secret`，按需添加：
-
-| Secret 名 | 必要性 | 云端是否真的需要 |
+| Secret 名 | 必要性 | 说明 |
 |---|---|---|
+| `CONTACT_EMAIL` | **必填** | 你的邮箱。Wikimedia 等站点要求请求头带联系方式，不填会被限流 |
 | `PEXELS_API_KEY` | 推荐 | 需要现代空镜视频时 |
 | `PIXABAY_API_KEY` | 推荐 | 同上，Pexels 的补充 |
 | `EUROPEANA_API_KEY` | 推荐 | 欧洲史、世界史题材 |
 | `FREESOUND_API_KEY` | 可选 | 需要环境音（风声、战场、钟声） |
+| `EDGE_TTS_VOICE` | 可选 | 不填默认 `zh-CN-YunyangNeural` |
+| `YTDLP_COOKIES_B64` | 视情况 | 见下节 |
 
-**不配也能跑。** Wikimedia Commons、The Met、Art Institute of Chicago、Cleveland Museum of Art、Internet Archive 五个站点全部免 key，历史题材的人物画像、古画、文物、地图、老纪录片基本都在这些站点里。Pexels 和 Pixabay 提供的是"现代空镜"（云雾、火焰、山河），这类镜头本机跑 `hv fetch` 时再补即可。
+**不配素材站 Key 也能跑。** Wikimedia Commons、The Met、Art Institute of Chicago、Cleveland Museum of Art、Internet Archive 五个站点全部免 key，历史题材的人物画像、古画、文物、地图、老纪录片基本都在这些站点里。Pexels 和 Pixabay 提供的是"现代空镜"（云雾、火焰、山河），这类镜头本机跑 `hv fetch` 时再补即可。
 
 workflow 会把 Secrets 写成 `.env` 再执行，日志里自动打码。没配的 Secret 展开成空值，工具会跳过对应站点，不算错误。
 
 ### 视频片段：cookies
 
-云端没有浏览器登录态。需要从 YouTube / B站 截取片段时，用浏览器插件 "Get cookies.txt LOCALLY" 导出 `cookies.txt`，把它 base64 后存成 Secret：
+云端没有浏览器登录态。需要从 YouTube / B站 截取片段时，用浏览器插件 "Get cookies.txt LOCALLY" 导出 `cookies.txt`，**先筛出需要的域名再编码** —— 全量导出的文件动辄几百 KB，里面还夹着 Google 账号、网盘、付费服务的会话凭据：
 
 ```bash
-base64 -w0 cookies.txt        # Linux/Mac
-certutil -encode cookies.txt out.b64   # Windows
+# 只保留 YouTube 和 B站
+grep -E '\.(youtube|googlevideo|ytimg|youtube-nocookie|bilibili|bilivideo|biliapi|hdslb)\.(com|net)$' cookies.txt > cookies_lite.txt
 ```
 
-存成 `YTDLP_COOKIES_B64`，workflow 会解码成 `cookies.txt`。本地跑直接放仓库根目录，`.gitignore` 已经排除它。
+编码后存成 Secret（GitHub 单条 Secret 上限 48KB）：
+
+```bash
+base64 -w0 cookies_lite.txt        # Linux/Mac
+certutil -encode cookies_lite.txt out.b64   # Windows
+```
+
+存成 `YTDLP_COOKIES_B64`，workflow 会解码成 `cookies.txt`。本机跑直接放仓库根目录，`.gitignore` 已经排除它。用完把原始的 `cookies.txt` 删掉，别让它一直躺在下载目录里。
+
 
 ## 触发构建
 
