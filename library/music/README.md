@@ -1,4 +1,8 @@
-# 配乐库（你一次性准备，之后所有视频复用）
+# 配乐库（当前已关闭）
+
+> **现在没有启用配乐。** `hv.config.json` 里 `audio.musicEnabled = false`，`timeline` 不会找曲子、也不会提示缺曲子，成片只有旁白和环境音。
+>
+> 想加背景音乐：把 `musicEnabled` 改回 `true`，再按下面的说明准备曲子。目录结构已经建好，直接往里放就行。
 
 目录结构：`library/music/<情绪>/曲名.mp3`，情绪文件夹已建好：
 `calm solemn tense epic sorrow mystery triumph warm`

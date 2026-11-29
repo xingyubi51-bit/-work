@@ -19,7 +19,7 @@
 1. `node bin/hv.mjs init <名字>`
 2. 把用户的稿子拆成**段落(segments)**，写入 `projects/<名字>/script.json`（格式见 `templates/script.example.json`）
    - 每段 `text` 必须与最终配音**逐字一致**（含标点），这是对齐的基础。不要改写用户的稿子。
-   - 每段给一个 `emotion`（见 `hv.config.json` 的 `emotions`），决定配乐与调色。
+   - 每段给一个 `emotion`（见 `hv.config.json` 的 `emotions`），决定调色；配乐当前关闭（`audio.musicEnabled: false`），重新开启后也用它挑曲子。
    - 每段拆成若干**镜头(shots)**；`anchor` 是该段文字中的一个子串，画面会在这个词被念出的那一刻切入。
      第一个镜头不需要 anchor；其余镜头**必须写 anchor**。
    - 镜头密度：静态图平均每 3~5 秒换一次，最长不超过 6 秒；视频空镜可以 5~8 秒。

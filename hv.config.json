@@ -20,6 +20,7 @@
     "motions": ["in", "out", "pan-right", "pan-left"]
   },
   "audio": {
+    "musicEnabled": false,
     "voiceVolume": 1.0,
     "musicVolume": 0.18,
     "ambienceVolume": 0.1,

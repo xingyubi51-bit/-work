@@ -37,11 +37,15 @@ export async function doctor({ online = false } = {}) {
   console.log(`${cookies ? '✔' : '○'} yt-dlp 登录态（B站高清/YouTube 被风控时需要）${cookies ? '' : '  → 见 .env 中 YTDLP_COOKIES_*'}`);
 
   console.log('\n— 音乐库 library/music —');
-  for (const [e, v] of Object.entries(cfg.emotions)) {
-    const d = path.join(KIT_ROOT, 'library', 'music', e);
-    const n = fs.existsSync(d) ? fs.readdirSync(d).filter((f) => AUDIO_EXT.test(f)).length : 0;
-    console.log(`${n >= 2 ? '✔' : n ? '○' : '✖'} ${e.padEnd(8)} ${v.zh}  ${n} 首${n < 2 ? '（建议每种情绪至少 3 首，避免重复）' : ''}`);
-    if (!n && e === 'calm') bad++;
+  if (cfg.audio.musicEnabled === false) {
+    console.log('○ 配乐已关闭（hv.config.json → audio.musicEnabled = false），此检查跳过');
+  } else {
+    for (const [e, v] of Object.entries(cfg.emotions)) {
+      const d = path.join(KIT_ROOT, 'library', 'music', e);
+      const n = fs.existsSync(d) ? fs.readdirSync(d).filter((f) => AUDIO_EXT.test(f)).length : 0;
+      console.log(`${n >= 2 ? '✔' : n ? '○' : '✖'} ${e.padEnd(8)} ${v.zh}  ${n} 首${n < 2 ? '（建议每种情绪至少 3 首，避免重复）' : ''}`);
+      if (!n && e === 'calm') bad++;
+    }
   }
 
   if (online) {

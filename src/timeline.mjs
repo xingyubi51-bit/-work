@@ -250,16 +250,19 @@ export function buildTimeline(project) {
   const usage = {}, missing = new Set();
   let lastFile = null;
   const music = [];
-  for (const b of blocks) {
-    let pool = listMusic(b.emotion);
-    if (!pool.length) pool = listMusic('calm');
-    if (!pool.length) { missing.add(b.emotion); continue; }
-    pool = pool.slice().sort((x, y) => (usage[x] || 0) - (usage[y] || 0));
-    const file = pool.find((f) => f !== lastFile) || pool[0];
-    usage[file] = (usage[file] || 0) + 1; lastFile = file;
-    music.push({ emotion: b.emotion, file, start: +b.start.toFixed(3), end: +b.end.toFixed(3), volume: cfg.audio.musicVolume });
+  // hv.config.json → audio.musicEnabled：关掉后不挂配乐、也不提示缺曲子
+  if (cfg.audio.musicEnabled !== false) {
+    for (const b of blocks) {
+      let pool = listMusic(b.emotion);
+      if (!pool.length) pool = listMusic('calm');
+      if (!pool.length) { missing.add(b.emotion); continue; }
+      pool = pool.slice().sort((x, y) => (usage[x] || 0) - (usage[y] || 0));
+      const file = pool.find((f) => f !== lastFile) || pool[0];
+      usage[file] = (usage[file] || 0) + 1; lastFile = file;
+      music.push({ emotion: b.emotion, file, start: +b.start.toFixed(3), end: +b.end.toFixed(3), volume: cfg.audio.musicVolume });
+    }
+    if (missing.size) warn(`音乐库缺少情绪「${[...missing].join('、')}」的曲子（放进 library/music/<情绪>/），这些段落将没有配乐`);
   }
-  if (missing.size) warn(`音乐库缺少情绪「${[...missing].join('、')}」的曲子（放进 library/music/<情绪>/），这些段落将没有配乐`);
 
   const ambience = [];
   segs.forEach(({ seg }, s) => {
@@ -280,7 +283,8 @@ export function buildTimeline(project) {
   fs.writeFileSync(project.p('subtitles.srt'), toSrt(subs));
   fs.writeFileSync(project.p('subtitles.ass'), toAss(subs, cfg));
 
-  log.ok(`timeline.json：${visuals.length} 个镜头、${subs.length} 条字幕、${music.length} 段配乐，总长 ${timeline.duration.toFixed(1)}s，对齐匹配率 ${(matchRatio * 100).toFixed(0)}%`);
+  const musicNote = cfg.audio.musicEnabled === false ? '配乐已关闭' : `${music.length} 段配乐`;
+  log.ok(`timeline.json：${visuals.length} 个镜头、${subs.length} 条字幕、${musicNote}，总长 ${timeline.duration.toFixed(1)}s，对齐匹配率 ${(matchRatio * 100).toFixed(0)}%`);
   if (!narr) log.warn('项目目录没有 narration.* 音频，渲染前请放入配音文件');
   return timeline;
 }

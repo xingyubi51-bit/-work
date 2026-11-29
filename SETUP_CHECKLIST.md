@@ -31,10 +31,16 @@
 > `.env` 与 `cookies.txt` 已在 `.gitignore` 中，**不要上传到 GitHub**。
 > 如果是私有仓库也建议如此；Key 只放在你本机。
 
-## C. 准备配乐库（唯一需要手工的素材）
+## C. 配乐 —— 当前已关闭
+
+`hv.config.json` 里 `audio.musicEnabled` 设成了 `false`，所以**配乐这一节不用做**。成片只有旁白 + 环境音，`library/music/` 空着也没关系，`timeline` 不会再提示缺曲子，`doctor` 也会跳过这项检查。
+
+哪天想加背景音乐，把那个开关改回 `true`，然后：
+
 - [ ] 往 `library/music/<情绪>/` 放曲子，每种情绪 ≥ 3 首（8 种情绪，约 25~30 首）
 - [ ] 来源与要求见 `library/music/README.md`
 - [ ] 需要署名的曲子，把署名记在 `library/music/ATTRIBUTION.md`
+
 
 ## D. 仓库与云端
 

@@ -31,7 +31,7 @@
 | `.env.example` | 所有可配置项的说明，复制成 `.env` 填写 |
 | `hv.config.json` | 分辨率、字幕样式、情绪调色、音量、站点优先级 |
 | `bin/hv.mjs`、`src/` | 命令行与实现（零依赖 Node） |
-| `library/music/<情绪>/` | 配乐库，八种情绪各一个目录 |
+| `library/music/<情绪>/` | 配乐库，八种情绪各一个目录（当前**未启用**，见 `audio.musicEnabled`） |
 | `fonts/` | 字幕字体 |
 | `projects/<名>/` | 每个视频一个工作目录 |
 | `templates/script.example.json` | 分镜 JSON 示例 |
@@ -66,7 +66,7 @@ node bin/hv.mjs search all "关键词"  # 手动查候选素材
 
 ## 渲染细节
 
-图片走 Ken Burns 缓推缓拉，竖图和地图自动"完整显示 + 模糊背景"；视频铺满裁切，不够长自动循环。每种情绪有轻度调色，切换处短暂淡入。音频旁白优先，配乐在人声时自动压低（sidechain ducking），环境音垫底，最后标准化到 -16 LUFS。字幕用 ASS 硬烧录，同时导出 `subtitles.srt` 供剪映/Premiere 精修。
+图片走 Ken Burns 缓推缓拉，竖图和地图自动"完整显示 + 模糊背景"；视频铺满裁切，不够长自动循环。每种情绪有轻度调色，切换处短暂淡入。音频旁白优先，环境音垫底，最后标准化到 -16 LUFS —— **配乐当前关闭**（`hv.config.json` → `audio.musicEnabled: false`），打开后会自动在人声处压低（sidechain ducking）。字幕用 ASS 硬烧录，同时导出 `subtitles.srt` 供剪映/Premiere 精修。
 
 ## 说明
 
