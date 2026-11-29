@@ -21,14 +21,13 @@
 | `PIXABAY_API_KEY` | 推荐 | https://pixabay.com/api/docs/ | 注册登录后，文档页顶部直接显示 Key |
 | `EUROPEANA_API_KEY` | 推荐 | https://pro.europeana.eu/page/get-api | 填表申请，邮件发送 Key（欧洲史/世界史图片很全） |
 | `FREESOUND_API_KEY` | 可选 | https://freesound.org/apiv2/apply | 注册后申请 API；用于风声/战场/钟声等环境音 |
-| `YTDLP_COOKIES_FROM_BROWSER` | 视情况 | — | 填 `chrome` / `edge` / `firefox`。B 站高清、YouTube 提示“确认你不是机器人”时需要（先在该浏览器登录） |
-| `YTDLP_COOKIES_FILE` | 视情况 | — | 上一项的替代：浏览器插件 “Get cookies.txt LOCALLY” 导出 `cookies.txt`，放仓库根目录并填路径 |
-| `YTDLP_PROXY` | 视情况 | — | 访问 YouTube 需要代理时填，如 `http://127.0.0.1:7890` |
+| `YTDLP_PROXY` | 视情况 | — | 只在下 Internet Archive 片段时需要，如 `http://127.0.0.1:7890` |
 | `EDGE_TTS_VOICE` | 可选 | — | 默认 `zh-CN-YunyangNeural`（新闻播音风）；纪录片感可试 `zh-CN-YunjianNeural` |
 
 **无需 Key 的站点（开箱即用）**：Wikimedia Commons、The Met、Art Institute of Chicago、Cleveland Museum of Art、Internet Archive。
 
-> `.env` 与 `cookies.txt` 已在 `.gitignore` 中，**不要上传到 GitHub**。
+> YouTube 与 B站 的片段下载已关闭，不需要 cookies（见 `hv.config.json` → `source.blockedHosts`）。
+> `.env` 已在 `.gitignore` 中，不会上传；沙箱用的 Key 放在 `sandbox.env`。
 > 如果是私有仓库也建议如此；Key 只放在你本机。
 
 ## C. 配乐 —— 当前已关闭
@@ -49,7 +48,7 @@
 - [x] 仓库已建、工具包已推到根目录
 - [x] 云端沙箱要用的 Key 已放进仓库根的 `sandbox.env`（只有免费 Key，公开无妨）
 - [ ] Actions 那条路要用的话，另外把 `CONTACT_EMAIL` 等加进 `Settings → Secrets and variables → Actions`
-- [ ] 需要从 B站/YouTube 截片段时，**先筛出目标域名**再 base64，存成 Secret `YTDLP_COOKIES_B64`（全量导出的 cookies 含 Google 账号会话，别整份塞进去）
+- [x] YouTube / B站 片段下载已关闭（`hv.config.json` → `source.blockedHosts`），不需要 cookies
 - [ ] 了解分工：网页版 AI 写 `script.json`，云端流水线跑配音和素材，成片回本机渲染
 - 详细说明见 [`docs/cloud-setup.md`](docs/cloud-setup.md)
 

@@ -19,7 +19,7 @@ export async function doctor({ online = false } = {}) {
     line(/sidechaincompress/.test(filters), 'ffmpeg 支持 sidechaincompress（配乐自动闪避）', '换新版 ffmpeg');
   }
   line(hasCmd('ffprobe'), 'ffprobe', '随 ffmpeg 一起安装');
-  line(hasCmd('yt-dlp', ['--version']), 'yt-dlp（下载 YouTube/B站视频片段）', 'pip install -U yt-dlp  或  winget install yt-dlp');
+  line(hasCmd('yt-dlp', ['--version']), 'yt-dlp（Internet Archive 纪录片片段）', 'pip install -U yt-dlp  或  winget install yt-dlp');
   const edge = hasCmd('edge-tts', ['--version']) || hasCmd('python', ['-m', 'edge_tts', '--version']) || hasCmd('python3', ['-m', 'edge_tts', '--version']);
   line(edge, 'edge-tts（免费中文配音 + 时间轴）', 'pip install edge-tts');
   const wh = hasCmd('whisper-ctranslate2', ['--version']);
@@ -33,8 +33,7 @@ export async function doctor({ online = false } = {}) {
     console.log(`${has ? '✔' : k.level === '可选' ? '○' : '✖'} ${k.env.padEnd(20)} ${k.level}  ${k.purpose}${has ? '' : k.url ? '\n    申请：' + k.url : ''}`);
     if (!ok) bad++;
   }
-  const cookies = process.env.YTDLP_COOKIES_FILE || process.env.YTDLP_COOKIES_FROM_BROWSER;
-  console.log(`${cookies ? '✔' : '○'} yt-dlp 登录态（B站高清/YouTube 被风控时需要）${cookies ? '' : '  → 见 .env 中 YTDLP_COOKIES_*'}`);
+  console.log('○ YouTube / B站 片段下载已关闭（hv.config.json → source.blockedHosts），不需要 cookies');
 
   console.log('\n— 音乐库 library/music —');
   if (cfg.audio.musicEnabled === false) {

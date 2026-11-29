@@ -42,29 +42,20 @@ cp .env.example .env
 | `EUROPEANA_API_KEY` | 推荐 | 欧洲史、世界史题材 |
 | `FREESOUND_API_KEY` | 可选 | 需要环境音（风声、战场、钟声） |
 | `EDGE_TTS_VOICE` | 可选 | 不填默认 `zh-CN-YunyangNeural` |
-| `YTDLP_COOKIES_B64` | 视情况 | 见下节 |
 
 **不配素材站 Key 也能跑。** Wikimedia Commons、The Met、Art Institute of Chicago、Cleveland Museum of Art、Internet Archive 五个站点全部免 key，历史题材的人物画像、古画、文物、地图、老纪录片基本都在这些站点里。Pexels 和 Pixabay 提供的是"现代空镜"（云雾、火焰、山河），这类镜头本机跑 `hv fetch` 时再补即可。
 
 workflow 会把 Secrets 写成 `.env` 再执行，日志里自动打码。没配的 Secret 展开成空值，工具会跳过对应站点，不算错误。
 
-### 视频片段：cookies
+### 视频片段：已关闭
 
-云端没有浏览器登录态。需要从 YouTube / B站 截取片段时，用浏览器插件 "Get cookies.txt LOCALLY" 导出 `cookies.txt`，**先筛出需要的域名再编码** —— 全量导出的文件动辄几百 KB，里面还夹着 Google 账号、网盘、付费服务的会话凭据：
+YouTube 和 B站 的片段下载已经关掉，域名写在 `hv.config.json` → `source.blockedHosts` 里，`source` 配到这些域名会直接被拦下来报错。
 
-```bash
-# 只保留 YouTube 和 B站
-grep -E '\.(youtube|googlevideo|ytimg|youtube-nocookie|bilibili|bilivideo|biliapi|hdslb)\.(com|net)$' cookies.txt > cookies_lite.txt
-```
+原因很实在：没有 cookies 时这两家必然风控，而 cookies 是**能冒充你操作账号的登录态**，不适合放进任何会被 AI 读取、或者会进 git 的地方。为了几个空镜头去冒这个险，不划算。
 
-编码后存成 Secret（GitHub 单条 Secret 上限 48KB）：
+现在 `source` 配视频只对 Internet Archive 有效 —— 那里以公有领域的老纪录片、新闻片为主，不需要登录，也没有版权争议。
 
-```bash
-base64 -w0 cookies_lite.txt        # Linux/Mac
-certutil -encode cookies_lite.txt out.b64   # Windows
-```
-
-存成 `YTDLP_COOKIES_B64`，workflow 会解码成 `cookies.txt`。本机跑直接放仓库根目录，`.gitignore` 已经排除它。用完把原始的 `cookies.txt` 删掉，别让它一直躺在下载目录里。
+想恢复的话两件事：把域名从 `blockedHosts` 里删掉，再把 yt-dlp cookies 配到沙箱本地（别进仓库）。
 
 
 ## 触发构建

@@ -46,4 +46,4 @@
 ## 6. 版权
 - 优先级：公有领域/CC0（Met、AIC、Cleveland、Wikimedia PD）> Pexels/Pixabay 许可 > CC BY（需署名，见 CREDITS.md）。
 - Wikimedia 的 NC/ND 授权会被自动过滤；`CC BY-SA` 需署名并注意衍生要求。
-- 用 yt-dlp 抓的第三方视频（B站/YouTube/影视）**版权风险由发布者自担**，请只截取必要的短片段并在 `source.license` 记录。
+- YouTube 与 B站 的片段下载**已关闭**（域名写在 `hv.config.json` → `source.blockedHosts`）：没有 cookies 时这两家必然被风控，从影视剧截片段本身也有版权争议。需要老影像素材就走 Internet Archive，它以公有领域和开放授权为主。

@@ -27,7 +27,14 @@ function describe(file, meta) {
   };
 }
 
-async function ytdlp(source, outBase) {
+async function ytdlp(source, outBase, cfg) {
+  // 按域名拦截（默认挡掉 YouTube / B站：没 cookies 必然被风控，版权也说不清）
+  const blocked = cfg?.source?.blockedHosts || [];
+  let host = '';
+  try { host = new URL(source.url).hostname.replace(/^www\./, '').toLowerCase(); } catch { /* 非法 URL 交给 yt-dlp 报错 */ }
+  const hit = blocked.find((b) => host === b || host.endsWith('.' + b));
+  if (hit) throw new Error(`「${hit}」的片段下载已关闭。${cfg?.source?.blockedNote || ''}`);
+
   if (!hasCmd('yt-dlp', ['--version'])) throw new Error('未安装 yt-dlp（见 SETUP_CHECKLIST.md）');
   const args = ['--no-playlist', '-f', 'bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b', '--merge-output-format', 'mp4', '-o', `${outBase}.%(ext)s`];
   if (source.start != null && source.end != null) {
@@ -64,7 +71,7 @@ async function resolveShot(shot, project, cfg, lock, warnedKeys, state) {
   if (shot.source) {
     const s = shot.source;
     if (shot.type === 'video') {
-      await ytdlp(s, base);
+      await ytdlp(s, base, cfg);
       const f = findFile(project.assets, shot.id);
       if (!f) throw new Error('yt-dlp 没有产出文件');
       return describe(path.join(project.assets, f), { provider: 'yt-dlp', title: s.title || s.url, author: s.author || '', license: s.license || '请自行确认版权', pageUrl: s.url });

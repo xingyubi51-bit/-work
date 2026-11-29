@@ -32,6 +32,10 @@
     "image": ["wikimedia", "met", "aic", "cleveland", "europeana", "pexels", "pixabay"],
     "video": ["pexels", "pixabay"]
   },
+  "source": {
+    "blockedHosts": ["youtube.com", "youtu.be", "youtube-nocookie.com", "bilibili.com", "b23.tv", "bilivideo.com"],
+    "blockedNote": "YouTube 与 B站 片段下载已关闭：没有 cookies 时这两家必然被风控，且版权风险由发布者自担。要这个能力，把这些域名从 blockedHosts 里删掉并配置 yt-dlp cookies。"
+  },
   "emotions": {
     "calm":    { "zh": "平静叙述", "grade": "eq=saturation=0.92" },
     "solemn":  { "zh": "庄重肃穆", "grade": "eq=saturation=0.75:contrast=1.05:brightness=-0.03" },

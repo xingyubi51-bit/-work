@@ -61,21 +61,18 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
-          YTDLP_COOKIES_B64: ${{ secrets.YTDLP_COOKIES_B64 }}
         run: |
-          # 仓库里不放任何凭据，全部由 Secrets 注入；公开仓库也不受影响
-          : > .env
+          # 仓库根的 sandbox.env 先兜底，再用 Secrets 覆盖；公开仓库也不受影响
+          if [ -f sandbox.env ]; then cp sandbox.env .env; else : > .env; fi
           for k in CONTACT_EMAIL EDGE_TTS_VOICE PEXELS_API_KEY PIXABAY_API_KEY EUROPEANA_API_KEY FREESOUND_API_KEY; do
             v="$(printenv "$k")"
             if [ -n "$v" ]; then
-              printf '%s=%s\n' "$k" "$v" >> .env
+              grep -v "^${k}=" .env > .env.tmp || true
+              printf '%s=%s\n' "$k" "$v" >> .env.tmp
+              mv .env.tmp .env
               echo "已注入 $k"
             fi
           done
-          if [ -n "${YTDLP_COOKIES_B64}" ]; then
-            printf '%s' "${YTDLP_COOKIES_B64}" | base64 -d > cookies.txt
-            echo "已还原 cookies.txt（$(wc -c < cookies.txt) 字节）"
-          fi
 
       - name: 环境自检
         run: node bin/hv.mjs doctor --online || true

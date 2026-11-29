@@ -62,7 +62,7 @@ node bin/hv.mjs search all "关键词"  # 手动查候选素材
 | Internet Archive | 无 | 视频 | 老纪录片/新闻片，配合 yt-dlp 截取 |
 | Europeana | 需要 | 图 | 欧洲与世界史 |
 | Pexels / Pixabay | 需要 | 视频/图 | 现代空镜（云雾、火焰、山河、古建筑） |
-| YouTube / B站 / 任意视频页 | cookies | 视频 | `source` 指定 URL + 起止时间，yt-dlp 截取 |
+| YouTube / B站 | — | 视频 | **已关闭**。没有 cookies 时这两家必然被风控，版权也说不清，域名已写进 `hv.config.json` → `source.blockedHosts` |
 | Freesound | 需要 | 环境音 | 风声、战场、市集、钟声 |
 
 ## 渲染细节
@@ -73,4 +73,4 @@ node bin/hv.mjs search all "关键词"  # 手动查候选素材
 
 - 素材检索靠关键词，相关性需要 AI 自检 + 人在 `preview.html` 里把关，这是流程里刻意设置的人工检查点。
 - 免费素材站里"具体历史人物/事件"的图有限，找不到时用地图、文物、书法过渡，不拿无关人物凑数。
-- 仓库里不放任何凭据：`.env`、`cookies.txt`、各项目的 `assets/` 与成片都在 `.gitignore` 里。密钥只走 GitHub Secrets 或本机 `.env`，所以仓库可以保持**公开**，网页版 AI 能直接读本文档和 `AGENTS.md`、直接下载 zip。配置方式见 `docs/cloud-setup.md`。
+- 沙箱 AI 要用的免费 Key 放在 `sandbox.env`（明文，公开无妨）；本机那份 `.env`、各项目的 `assets/` 与成片都在 `.gitignore` 里。不需要 cookies —— YouTube 和 B站 的片段下载已关闭。配置方式见 `docs/cloud-setup.md`。

@@ -30,7 +30,7 @@
    - 用户给了录音：放到 `projects/<名字>/narration.mp3`，运行 `hv transcribe`（或让用户用剪映导出 srt，`hv cues`）
    - 没有录音：`hv tts <名字>`（edge-tts，自动得到时间轴）
 5. **选素材**：先用 `hv search <站点|all> "关键词"` 试搜，看标题与授权，挑准确的；把最终关键词写进 shot 的 `queries`（英文）和 `zh`（中文，仅 Wikimedia 使用）。
-   必要时用 `source` 指定直链图片或 yt-dlp 视频片段（需 `start`/`end`），或 `file` 指定 `assets/` 里的自备文件。
+   必要时用 `source` 指定直链图片，或用 `file` 指定 `assets/` 里的自备文件。`source` 也能配视频（yt-dlp 截取），但现在只对 Internet Archive 有效 —— YouTube 和 B站 的域名被写在 `hv.config.json` → `source.blockedHosts` 里，撞上会直接报错。
 6. `node bin/hv.mjs build <名字>`（= fetch → timeline → preview）
 7. **自检**（不要跳过）：读 `timeline.json` 的 `warnings`、`visuals[*].text` 与 `asset.title`，逐镜头判断“这张图/这段视频与这几个字讲的内容相符吗？”
    - 不符 → 改 `queries` / `providers` / `source`，`hv fetch <名字> --only <镜头id>` 重抓，再 `hv timeline`。
