@@ -1,0 +1,129 @@
+name: hv · 云端构建
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "项目名（projects/ 下的目录名，如 an-lushan）"
+        required: true
+        type: string
+      command:
+        description: "要执行的 hv 子命令（build / tts / fetch / timeline / validate / render --draft）"
+        required: false
+        default: build
+        type: string
+      commit:
+        description: "把 script.json / timeline.json / subtitles.srt 提交回仓库"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hv-${{ inputs.project }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 安装 ffmpeg、中文字体、yt-dlp、edge-tts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet --upgrade yt-dlp edge-tts
+          ffmpeg -hide_banner -filters 2>/dev/null | grep -q libass && echo "libass 字幕滤镜可用"
+
+      - name: 写入 .env（Secrets 注入，缺省为空则跳过对应站点）
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          YTDLP_COOKIES_B64: ${{ secrets.YTDLP_COOKIES_B64 }}
+        run: |
+          # 先保留仓库里已提交的非敏感配置，再用 Secrets 覆盖
+          touch .env
+          for k in PEXELS_API_KEY PIXABAY_API_KEY EUROPEANA_API_KEY FREESOUND_API_KEY; do
+            v="$(printenv "$k")"
+            if [ -n "$v" ]; then
+              grep -v "^${k}=" .env > .env.tmp || true
+              printf '%s=%s\n' "$k" "$v" >> .env.tmp
+              mv .env.tmp .env
+              echo "已注入 $k"
+            fi
+          done
+          if [ -n "${YTDLP_COOKIES_B64}" ]; then
+            printf '%s' "${YTDLP_COOKIES_B64}" | base64 -d > cookies.txt
+            echo "已还原 cookies.txt（$(wc -c < cookies.txt) 字节）"
+          fi
+
+      - name: 环境自检
+        run: node bin/hv.mjs doctor --online || true
+
+      - name: 执行 hv ${{ inputs.command }} ${{ inputs.project }}
+        run: node bin/hv.mjs ${{ inputs.command }} "${{ inputs.project }}"
+
+      - name: 提交文本产物
+        if: ${{ inputs.commit }}
+        run: |
+          git config user.name "hv-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "projects/${{ inputs.project }}/script.json" \
+                  "projects/${{ inputs.project }}/timeline.json" \
+                  "projects/${{ inputs.project }}/cues.json" \
+                  "projects/${{ inputs.project }}/subtitles.srt" \
+                  "projects/${{ inputs.project }}/subtitles.ass" \
+                  "projects/${{ inputs.project }}/CREDITS.md" \
+                  "projects/${{ inputs.project }}/config.json" 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "没有可提交的文本产物"
+          else
+            git commit -m "hv: 云端构建 ${{ inputs.project }}（${{ inputs.command }}）"
+            git push
+          fi
+
+      - name: 环境与产物摘要
+        if: always()
+        run: |
+          node -e '
+            const fs=require("fs"),p=require("path");
+            const dir=p.join("projects", process.env.PROJ||"");
+            if(!fs.existsSync(dir)){console.log("项目目录不存在");process.exit(0)}
+            const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>{
+              const f=p.join(d,e.name);
+              if(e.name==="out") return [];
+              return e.isDirectory()?walk(f):[f];
+            });
+            const files=walk(dir);
+            let total=0;
+            for(const f of files){const s=fs.statSync(f).size;total+=s;console.log((s/1048576).toFixed(2)+" MB\t"+f)}
+            console.log("合计 "+(total/1048576).toFixed(1)+" MB / "+files.length+" 个文件");
+          '
+        env:
+          PROJ: ${{ inputs.project }}
+
+      - name: 上传产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-${{ inputs.project }}
+          path: |
+            projects/${{ inputs.project }}
+            !projects/${{ inputs.project }}/out
+            !projects/${{ inputs.project }}/tmp*
+          retention-days: 7
+          if-no-files-found: warn

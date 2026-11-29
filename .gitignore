@@ -1,0 +1,25 @@
+# 依赖
+node_modules/
+
+# 密钥与本机凭据 —— 永远不要提交
+.env
+.env.local
+cookies.txt
+
+# 每个项目的中间产物（体积大或可重建）
+projects/*/assets/
+projects/*/narration.*
+projects/*/preview.html
+projects/*/tmp*/
+projects/*/out/
+
+# 站点
+site/.next/
+site/out/
+site/node_modules/
+.vercel/
+
+# 杂项
+*.log
+.DS_Store
+Thumbs.db

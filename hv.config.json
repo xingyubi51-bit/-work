@@ -1,0 +1,44 @@
+{
+  "video": { "width": 1920, "height": 1080, "fps": 30, "crf": 18, "preset": "medium" },
+  "subtitle": {
+    "font": "Noto Sans CJK SC",
+    "fontSize": 54,
+    "maxCharsPerLine": 16,
+    "marginV": 70,
+    "outline": 3,
+    "stripPunctuation": true,
+    "primaryColor": "&H00FFFFFF",
+    "outlineColor": "&H00000000"
+  },
+  "visual": {
+    "maxImageSeconds": 6,
+    "minShotSeconds": 1.6,
+    "kenBurns": true,
+    "kenBurnsStrength": 0.12,
+    "fadeSeconds": 0.25,
+    "leadSeconds": 0.15,
+    "motions": ["in", "out", "pan-right", "pan-left"]
+  },
+  "audio": {
+    "voiceVolume": 1.0,
+    "musicVolume": 0.18,
+    "ambienceVolume": 0.1,
+    "musicFadeSeconds": 1.6,
+    "ducking": { "threshold": 0.03, "ratio": 8, "attack": 20, "release": 500 },
+    "loudnorm": true
+  },
+  "providers": {
+    "image": ["wikimedia", "met", "aic", "cleveland", "europeana", "pexels", "pixabay"],
+    "video": ["pexels", "pixabay"]
+  },
+  "emotions": {
+    "calm":    { "zh": "平静叙述", "grade": "eq=saturation=0.92" },
+    "solemn":  { "zh": "庄重肃穆", "grade": "eq=saturation=0.75:contrast=1.05:brightness=-0.03" },
+    "tense":   { "zh": "紧张对峙", "grade": "eq=saturation=0.70:contrast=1.15:brightness=-0.05" },
+    "epic":    { "zh": "宏大壮阔", "grade": "eq=saturation=1.05:contrast=1.10" },
+    "sorrow":  { "zh": "悲怆哀伤", "grade": "eq=saturation=0.50:contrast=1.05:brightness=-0.04" },
+    "mystery": { "zh": "悬疑未解", "grade": "eq=saturation=0.60:contrast=1.10:brightness=-0.06" },
+    "triumph": { "zh": "胜利荣耀", "grade": "eq=saturation=1.10:contrast=1.05:brightness=0.02" },
+    "warm":    { "zh": "温情人文", "grade": "eq=saturation=1.0:brightness=0.02" }
+  }
+}

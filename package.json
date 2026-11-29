@@ -1,0 +1,14 @@
+{
+  "name": "history-video-kit",
+  "version": "1.0.0",
+  "description": "历史科普视频自动化工具包：稿子 → 素材检索/下载 → 字幕与画面时间轴 → 情绪配乐 → 本地 ffmpeg 渲染",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "bin": { "hv": "./bin/hv.mjs" },
+  "scripts": {
+    "hv": "node bin/hv.mjs",
+    "doctor": "node bin/hv.mjs doctor",
+    "doctor:online": "node bin/hv.mjs doctor --online"
+  }
+}
