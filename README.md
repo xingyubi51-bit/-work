@@ -29,6 +29,7 @@
 | `docs/cloud-setup.md` | 在云端（GitHub Actions / 网页 Agent）跑的环境与密钥配置 |
 | `SETUP_CHECKLIST.md` | 人需要安装、申请、准备的全部事项 |
 | `.env.example` | 所有可配置项的说明，复制成 `.env` 填写 |
+| `sandbox.env` | **云端沙箱用**：免费 API Key 明文放这里，进沙箱先 `cp sandbox.env .env` |
 | `hv.config.json` | 分辨率、字幕样式、情绪调色、音量、站点优先级 |
 | `bin/hv.mjs`、`src/` | 命令行与实现（零依赖 Node） |
 | `library/music/<情绪>/` | 配乐库，八种情绪各一个目录（当前**未启用**，见 `audio.musicEnabled`） |

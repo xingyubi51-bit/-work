@@ -7,10 +7,12 @@
 
 如果你跑在云端沙箱里（GitHub Actions、网页版 Agent、Copilot coding agent）：
 
-- 先装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && python3 -m pip install -U "edge-tts>=7.3.1" yt-dlp`，再 `node bin/hv.mjs doctor --online` 看哪些站点活着
-- **密钥不在仓库里，也读不到 GitHub Secrets。** 仓库的 Secrets 是专门喂 GitHub Actions 的，你在自己的沙箱里跑命令时拿不到。要用 Pexels / Pixabay / Europeana / Freesound，必须让用户把对应变量配到**你这个沙箱的环境变量**里，或者直接在对话里给你、你写进 `.env`
-- **没有 Key 也能干活。** Wikimedia、Met、AIC、Cleveland、Internet Archive 全部免 key，历史题材的人物画像、古画、文物、地图、老纪录片都在这里。但 `type: "video"` 的镜头只有 Pexels 和 Pixabay 两个来源，没 Key 必然失败 —— 要么向用户要 Key，要么把该镜头改成 `image`，用静态图 + Ken Burns 顶上
-- 沙箱是一次性的：素材、`preview.html`、渲染片段都在任务结束时消失。产物要么提交回仓库（需要写权限），要么打包给用户下载，别指望沙箱里留着的文件还在
+- **密钥在仓库根的 `sandbox.env` 里**，进沙箱第一件事就是 `cp sandbox.env .env`。不复制的话 `doctor` 会报 Key 缺失、视频镜头和配乐素材都拿不到
+- 再装依赖：`sudo apt-get install -y ffmpeg fonts-noto-cjk && python3 -m pip install -U "edge-tts>=7.3.1" yt-dlp`，然后 `node bin/hv.mjs doctor --online` 看哪些站点活着
+- GitHub 仓库的 Secrets 是另一套系统，只喂 Actions，你在沙箱里 `printenv` 是读不到的 —— 别在那上面浪费时间，用 `sandbox.env` 就行
+- **没有 Key 也能干活。** Wikimedia、Met、AIC、Cleveland、Internet Archive 全部免 key，历史题材的人物画像、古画、文物、地图、老纪录片都在这里。但 `type: "video"` 的镜头只有 Pexels 和 Pixabay 两个来源，Pexels 已停发，实际只有 Pixabay
+- 配乐已关闭（`hv.config.json` → `audio.musicEnabled: false`），`library/music/` 空着是正常的，不要再提示用户准备配乐
+- 沙箱是一次性的：素材、`preview.html`、渲染片段都在任务结束时消失。产物要么提交回仓库（需要写权限），要么打包给用户下载
 - 完整边界和触发方式见 `docs/cloud-setup.md`
 
 

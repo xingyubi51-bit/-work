@@ -94,15 +94,18 @@ node bin/hv.mjs render an-lushan           # 满意再出 1080p
 
 在沙箱里跑的助手（Copilot coding agent、带代码执行的网页版 Agent 等）**读不到 GitHub Secrets**。这一点很容易踩：仓库的 Secrets 是专门喂 Actions 的，沙箱里 `printenv` 根本看不到。
 
-密钥有三条通道，别混：
+密钥有四条通道，别混：
 
 | 通道 | 谁在用 | 怎么配 |
 |---|---|---|
+| `sandbox.env`（仓库根，公开） | 网页版 AI / Copilot agent 在自己沙箱里跑 | 已提交到仓库，进沙箱 `cp sandbox.env .env` 即可 |
 | 本机 `.env` | 你在自己电脑上跑 | 直接编辑文件 |
 | 仓库 Secrets | GitHub Actions 的 workflow | Settings → Secrets → Actions |
-| 沙箱环境变量 | 网页版 AI / Copilot agent 自己跑命令 | 那个平台的「环境变量 / Secrets」面板，或在对话里直接把值给它 |
+| 沙箱环境变量 | 平台面板里另配 | 有些平台支持，但优先级不如 `.env` 文件直观 |
 
-第三条是最容易漏的。沙箱助手要下载素材、要合成配音，就得让它拿到 Key —— 要么你在它的平台面板里加上，要么在对话里报给它、它写进 `.env`。
+**`sandbox.env` 为什么敢公开**：里面只有 Pixabay、Europeana、Freesound 三个免费 Key，都能在各自站点后台随时重置，被滥用的后果是被限流，不是丢钱。`cookies.txt` 和任何付费凭据**永远不会**进这个文件 —— cookies 等同登录态，能冒充你本人操作 B站和 YouTube。
+
+一旦把这些 Key 提交进公开仓库，就永久留在 git 历史里了，删文件也没用。所以定期去站点重置一次是值得的习惯。
 
 好在**没有 Key 也能出一半的活**：五个免 key 站点覆盖了历史题材的主力素材。真正缺的只有 `type: "video"` 的镜头（长江空镜、火焰、云雾这类），它们只认 Pexels 和 Pixabay。
 

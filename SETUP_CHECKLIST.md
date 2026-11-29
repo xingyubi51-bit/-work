@@ -47,7 +47,8 @@
 仓库：`github.com/xingyubi51-bit/-work`。里面不放任何凭据，所以可以保持**公开** —— 网页版 AI 直接读 `AGENTS.md`、直接下 zip，不用配 token。
 
 - [x] 仓库已建、工具包已推到根目录
-- [ ] `CONTACT_EMAIL` 等加进 `Settings → Secrets and variables → Actions`（凭据只走 Secrets，不进仓库）
+- [x] 云端沙箱要用的 Key 已放进仓库根的 `sandbox.env`（只有免费 Key，公开无妨）
+- [ ] Actions 那条路要用的话，另外把 `CONTACT_EMAIL` 等加进 `Settings → Secrets and variables → Actions`
 - [ ] 需要从 B站/YouTube 截片段时，**先筛出目标域名**再 base64，存成 Secret `YTDLP_COOKIES_B64`（全量导出的 cookies 含 Google 账号会话，别整份塞进去）
 - [ ] 了解分工：网页版 AI 写 `script.json`，云端流水线跑配音和素材，成片回本机渲染
 - 详细说明见 [`docs/cloud-setup.md`](docs/cloud-setup.md)
